@@ -1,0 +1,22 @@
+# Compila o wuzapi.exe no GitHub Actions (sem Go na sua maquina).
+# Como usar: faca um fork de github.com/asternic/wuzapi, copie este arquivo para
+# .github/workflows/ no fork e rode "Actions > Build wuzapi.exe > Run workflow".
+# O .exe fica em "Artifacts" no fim da execucao. O wuzapi usa SQLite puro-Go
+# (modernc), entao nao precisa de cgo nem de compilador C.
+name: Build wuzapi.exe
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o wuzapi.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wuzapi-windows
+          path: |
+            wuzapi.exe
+            static
